@@ -1,0 +1,205 @@
+% ------------------------------------------------------------
+% CV of Hrishikesh Rama Krishna  (converted from Europass PDF)
+% Compile with:  latexmk -pdf cv.tex      (or pdflatex cv.tex)
+% Edit ONLY this file. The private header is in header.tex; the public CV on the website
+% is built automatically from this same file (see ../.github/workflows/deploy.yml).
+% To add a section: copy a \cvsection{...} block, or use the
+% \cventry / \cvproject / \cvitem helpers defined below.
+% ------------------------------------------------------------
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.8cm,top=1.3cm,bottom=1.3cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage{array}
+\usepackage{booktabs}
+
+\definecolor{accent}{HTML}{1F4E79}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+
+% ---------- bullets ----------
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt}
+
+% ---------- helper macros ----------
+% \cvsection{Title}
+\newcommand{\cvsection}[1]{%
+  \par\Needspace{5\baselineskip}\vspace{8pt}\noindent{\normalsize\bfseries\color{accent}\MakeUppercase{#1}}\par
+  \vspace{1pt}{\color{accent}\hrule height 0.5pt}\vspace{4pt}\nopagebreak
+}
+
+% \cventry{Role}{Organisation}{Dates}{Location}{bullet items (use \item)}
+\newcommand{\cventry}[5]{%
+  \par\vspace{3pt}
+  \textbf{#1} \textbar{} \textbf{#2} \textbar{} #3 \textbar{} #4
+  \ifx\relax#5\relax\else
+    \begin{itemize}#5\end{itemize}
+  \fi\par
+}
+
+% \cvproject{Title}{Dates}{bullet items}
+\newcommand{\cvproject}[3]{%
+  \par\vspace{3pt}
+  \textbf{#1} \textbar{} #2
+  \ifx\relax#3\relax\else
+    \begin{itemize}#3\end{itemize}
+  \fi
+}
+
+% \cvitem{Label}{Text}
+\newcommand{\cvitem}[2]{\textbf{#1}\quad #2\par}
+
+\begin{document}
+
+% ================= HEADER =================
+\begin{center}
+  {\LARGE\bfseries\color{accent} HRISHIKESH RAMA KRISHNA}\\[6pt]
+  % Contact lines live in header.tex (private, local only). GitHub builds the public CV with header-public.tex.
+  {\small\input{header}}
+\end{center}
+
+% ================= ABOUT =================
+\cvsection{About me}
+MSc Information Technology student at the University of Stuttgart, currently writing my Master's thesis on how well large language models choose actions in planning, compared against random and heuristic policies, and looking for full-time roles. I combine professional embedded software experience with research experience in AI planning and CI/CD pipelines.
+
+% ================= WORK EXPERIENCE =================
+\cvsection{Work experience}
+
+\cventry{Work Student}{SEG Automotive}{01/11/2026 - Current}{Stuttgart, Germany}{
+  \item[]\hspace*{-1.2em}AI and MBSE Automation
+  \item Designing end-to-end AI traceability across MATLAB/Simulink workflows to automate requirement-to-test mapping and cut manual verification overhead.
+  \item Ensured 100\% test coverage accuracy by editing PUML design code and maintaining functional testing setups.
+  \item Developing Model Context Protocol (MCP) integrations bridging LLMs with MATLAB and GitLab to streamline model inspection and repository automation.
+  \item Prototyping an AI review agent via GitLab MCP and REST APIs to flag merge request and Simulink issues early, accelerating peer-review turnaround.
+}
+
+\cventry{Work Student}{ETAS (Bosch GmbH)}{01/11/2024 - 31/10/2026}{Stuttgart, Germany}{
+  \item Accelerated design documentation generation by integrating and training AI models to autonomously generate design diagrams.
+  \item Ensured 100\% test coverage accuracy by editing PUML design code and maintaining functional testing setups.
+  \item Maintained 100\% requirement-test linkage across the Diagnosis component by integrating an automated health check system.
+  \item Reduced pipeline failure rates by adapting and adding new Git Hooks and deploying software improvements for Jenkins CI/CD pipelines.
+}
+
+\cventry{Embedded systems software developer}{Bosch Global Software}{12/01/2023 - 02/08/2024}{Bangalore, India}{
+  \item Specialized in automotive software with a focus on developing Basic Software for Diagnostics in Classic AUTOSAR, while also developing non-AUTOSAR components.
+  \item Active experience in development and maintenance of the Diagnostic Communication Manager (DCM) for OBDonUDS.
+  \item Developer for the non-AUTOSAR component One Dataclient, with involvement in all RDCT (requirement, design, coding and testing) phases.
+  \item Component, functional and unit testing for the Diagnostic stack.
+  \item Tandem partner for the Diagnostic stack in requirement engineering.
+  \item Hands-on experience with DevOps practices; highly proficient in C, oAW and JaCoP scripting.
+  \item Experience with coding adhering to MISRA guidelines.
+}
+
+\cventry{Software intern}{Knowledge Lens}{21/03/2022 - 10/06/2022}{Bangalore, India}{
+  \item Held the role of Software Engineer trainee and was exposed to practical training as a back-end developer (Python).
+  \item Explored the concepts of data analytics and database management systems (MongoDB).
+}
+
+\cventry{Head of eSports}{FirstSportz}{01/05/2020 - 19/07/2022}{Bangalore, India}{
+  \item Spearheaded content strategy and planning for FirstSportz's website, ensuring engaging and relevant esports coverage and increasing web traffic (firstsportz.com).
+  \item Scouted and recruited top player talent across the country for competitive Valorant and PUBG teams.
+}
+
+\cventry{Head of Partnerships and Player Relations}{Team Fangs}{01/08/2020 - 09/05/2021}{Bangalore, India}{
+  \item Leveraged strong relationships and networks to increase company presence and opportunities.
+  \item Operated with a strong work ethic, professionalism, and the ability to work under pressure.
+}
+
+% ================= EDUCATION =================
+\cvsection{Education \& training}
+
+\cventry{MSc in Information Technology (Infotech)}{University of Stuttgart}{01/10/2024 - Current}{Stuttgart, Germany}{}
+{\small Ongoing grade: 2.1 \,|\, Website: \url{https://www.uni-stuttgart.de/}}
+
+\cventry{Bachelor of Engineering in Electronics \& Communication}{Global Academy of Technology}{01/08/2018 - 22/07/2022}{Bangalore, India}{}
+{\small Final grade: GPA 9.06 \,|\, Website: \url{https://www.gat.ac.in}}
+
+\cventry{Pre-University}{MVJ Pre University College}{15/08/2016 - 18/02/2018}{Bangalore, India}{}
+{\small Final grade: 87\%}
+
+\cventry{Senior Secondary}{Mahila Seva Samaja}{01/06/2015 - 18/03/2016}{Bangalore, India}{}
+{\small Final grade: GPA 9.2 \,|\, Website: \url{https://www.mahilasevasamaja1913.edu.in/}}
+
+% ================= SKILLS =================
+\cvsection{Skills}
+LLM Prompt Engineering \,|\, LLM API Integration \,|\, AI Planning (Planning Domain Definition Language) \,|\, MCP integration \,|\, Retrieval-Augmented Generation (RAG) \,|\, 
+Vector Databases (Quadrant) \,|\, Embeddings \,|\, Local LLM Deployment \,|\, Agentic AI \,|\, LLM Guadrails \,|\, LLM Evaluation \,|\, LLM Observability \,|\,Semantic Caching \,|\, Web scraping \,|\, Python \,|\, C, C++ and JaCoP scripting \,|\, Git (advanced) \,|\,
+Component and unit testing on AUTOSAR and non-AUTOSAR components \,|\,
+Digital VLSI design: Verilog / VHDL \,|\,
+Embedded systems: 8051 microcontroller programming in C and assembly \,|\, Search algorithms
+
+% ================= PROJECTS =================
+\cvsection{Projects}
+
+\cvproject{LLM-Driven Repair of PDDL Domains with Machine-Checkable Non-Regression Guarantees}{01/12/2025 - 01/06/2026}{
+  \item Developed an automated, machine-verifiable non-regressing pipeline involving classical plan verifiers and heuristic planners in a feedback loop to evaluate domain repairs produced by large language models.
+  \item Prevented the ``Fake Solvability'' phenomenon and improved valid-repair measurement accuracy by developing an automated, machine-verifiable non-regressing pipeline.
+}
+
+\cvproject{EV Automation with AI Planning and Firebase Logging}{01/04/2025 - 30/09/2025}{
+  \item Engineered a sensor-based EV monitoring system using Arduino and Raspberry Pi to track vital metrics (voltage, temperature, RPM) and enforce critical safety constraints.
+  \item Implemented automated decision-making logic using the Fast Downward planner with cost-based A* search to manage multiple simulated battery lifecycle states.
+  \item Developed a real-time OLED hardware dashboard and integrated Firebase for live remote data logging and visualisation of the system status.
+}
+
+\cvproject{Helmet Detection and Collision Monitoring using YOLO Algorithm \& Machine Learning}{01/12/2021 - 01/07/2022}{
+  \item Created a detection and surveillance system using a car dashboard camera to identify number plates of helmetless motorcycle riders and provide an active collision monitoring system for the car.
+}
+
+\cvproject{Spring Mass Damper System in MATLAB-Simulink (DRDO)}{01/09/2021 - 31/12/2021}{
+  \item Designed and simulated a spring-mass damper system used in gas-turbine engines at the Defence Research and Development Organisation (DRDO).
+  \item Introduction to PID systems.
+}
+
+\cvproject{Disaster Surveillance Drone using KK 2.1.5}{01/11/2020 - 31/03/2021}{
+  \item Built a quadcopter using the KK 2.1.5 board to actively survey a disaster-hit site.
+}
+
+\cvproject{Gas Leakage Detector Smart System using MQ-5 \& Raspberry Pi}{01/03/2021 - 31/08/2021}{
+  \item Developed a smart system to alert the owner and the nearest fire station in case of a gas leak.
+}
+
+% ================= LANGUAGES =================
+\cvsection{Language skills}
+\cvitem{Mother tongue:}{Kannada}
+\vspace{4pt}
+
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+ & \textbf{Listening} & \textbf{Reading} & \textbf{Spoken production} & \textbf{Spoken interaction} & \textbf{Writing}\\
+\midrule
+\textbf{English} & C2 & C2 & C2 & C2 & C2\\
+\textbf{German}  & A2 & A2 & A2 & A2 & A2\\
+\bottomrule
+\end{tabular}
+
+% ================= CONFERENCES =================
+\cvsection{Conferences and seminars}
+\begin{itemize}
+  \item Workshop on Machine Learning and Deep Learning Algorithms using Python
+  \item Arduino Programming and IoT
+  \item Workshop on Embedded Systems -- Raspberry Pi
+  \item Circuit Designing and Programming with NI MultiSim
+  \item Seminar on ``Start-Up Entrepreneurship''
+\end{itemize}
+
+% ================= INTERESTS =================
+\cvsection{Hobbies and interests}
+\textbf{Extracurricular activities}
+\begin{itemize}
+  \item Worked as an editor for an ad campaign by the Cyber-Security wing of the Government of Karnataka (GoK).
+  \item Freelanced as a film editor for several production houses.
+  \item Social awareness through Cognition: Social Innovation and Research Centre.
+  \item Scratch-built and flown several RC planes.
+  \item Active participation in inter-department sport events (volleyball).
+  \item Developed swimming and gym as a hobby.
+\end{itemize}
+
+\end{document}

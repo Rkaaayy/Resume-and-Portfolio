@@ -1,0 +1,17 @@
+# ---- PRIVATE: never commit these ----
+cv-latex/header.tex
+cv-latex/cv.pdf
+
+# ---- built by GitHub at deploy time ----
+cv-website/assets/CV-Public.pdf
+_site/
+
+# ---- LaTeX build junk ----
+cv-latex/*.aux
+cv-latex/*.log
+cv-latex/*.out
+cv-latex/*.dvi
+cv-latex/*.fls
+cv-latex/*.fdb_latexmk
+cv-latex/*.synctex.gz
+cv-latex/*.toc

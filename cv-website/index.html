@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hrishikesh Rama Krishna — Software Engineer</title>
+<meta name="description" content="Software engineer with experience in embedded, CI/CD and test automation, plus hands-on LLM work (RAG, agents, guardrails, evals). This page is a working retrieval system: ask it about my work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- context-window progress: scroll = tokens used -->
+<div class="ctxbar" aria-hidden="true"><i id="ctxFill"></i></div>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Home"><span class="mark">hrk</span><span class="brand-sub">notebook / 2026</span></a>
+  <nav aria-label="Sections">
+    <a href="#ask">Ask</a>
+    <a href="#log">Experience</a>
+    <a href="#work">Projects</a>
+    <a href="#stack">Stack</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="top-right">
+    <span class="ctx" id="ctxLabel" aria-hidden="true">ctx 0%</span>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark theme"><span aria-hidden="true">◐</span></button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero wrap">
+  <p class="status"><span class="pulse"></span> Writing my Master’s thesis · open to full-time roles</p>
+  <h1 class="display">
+    I build software<br>
+    that has to be <em>right</em>.
+  </h1>
+  <p class="lede" id="lede">
+    Software engineer with production experience in embedded C, CI/CD and test automation,
+    plus hands-on work with LLM systems: RAG, agents, guardrails and evals.
+    Finishing my Master’s thesis and looking for full-time roles.
+  </p>
+  <div class="cta">
+    <a class="btn primary" href="#ask">Interrogate my résumé <span aria-hidden="true">↓</span></a>
+    <a class="btn" href="https://github.com/Rkaaayy" target="_blank" rel="noopener">GitHub ↗</a>
+    <!-- assets/CV-Public.pdf is built from cv-latex/cv.tex by GitHub on every push (public header, no phone/address).
+         Locally, run cv-latex/build-public-cv.ps1 to create it for previewing. -->
+    <a class="btn ghost" href="assets/CV-Public.pdf" download="Hrishikesh-Rama-Krishna-CV.pdf">Download CV</a>
+  </div>
+  <aside class="margin-note" aria-hidden="true">
+    <b>fig. 0</b> This page is a retrieval system.<br>Everything below the fold is searchable.
+  </aside>
+</section>
+
+<!-- ================= ASK MY RESUME ================= -->
+<section id="ask" class="wrap section">
+  <div class="sec-head">
+    <span class="sec-no">01</span>
+    <h2>Ask my résumé</h2>
+    <p>Ask it like you’d ask me in an interview: experience, projects, “do you know X?”, what I did in 2023, why hire me. It routes your question, retrieves evidence, cites it, says “I don’t know” when it should, and blocks prompt injection.</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-left">
+      <div class="chips" id="chips" aria-label="Suggested questions"></div>
+
+      <div class="convo" id="convo" aria-live="polite">
+        <div class="msg bot">
+          <p>Hi. I’m an index of Hrishikesh’s résumé, projects and thesis. Pick a question above, type your own, or poke a dot on the map →</p>
+        </div>
+      </div>
+
+      <form class="ask-form" id="askForm" autocomplete="off">
+        <label class="sr-only" for="askInput">Ask a question</label>
+        <input id="askInput" type="text" placeholder="e.g. Do you know Docker? / What did you do in 2023?" maxlength="200">
+        <button type="submit" aria-label="Send question">Send ↵</button>
+      </form>
+
+      <div class="ask-tools">
+        <button type="button" class="btn small" id="semBtn" aria-pressed="false">⚡ Semantic mode</button>
+        <span id="semStatus" class="sem-status">off · keyword search (BM25). Turn on to load a ~25 MB embedding model that runs in your browser.</span>
+      </div>
+
+      <ol class="trace" id="trace" aria-label="Pipeline trace">
+        <li data-step="guard"><span class="dot"></span><b>Input guardrail</b><em>idle</em></li>
+        <li data-step="intent"><span class="dot"></span><b>Intent router</b><em>idle</em></li>
+        <li data-step="retrieve"><span class="dot"></span><b>Retrieve evidence</b><em>idle</em></li>
+        <li data-step="ground"><span class="dot"></span><b>Grounding check</b><em>idle</em></li>
+        <li data-step="out"><span class="dot"></span><b>Output scan (PII)</b><em>idle</em></li>
+      </ol>
+
+      <div class="evals">
+        <button class="btn small" id="runEvals">▶ Run evals</button>
+        <span class="evals-sum" id="evalsSum">golden questions · runs the real pipeline</span>
+        <ul id="evalsList" class="evals-list"></ul>
+      </div>
+    </div>
+
+    <div class="lab-right">
+      <figure class="map-fig">
+        <canvas id="map" aria-label="Illustrative 2D map of résumé passages grouped by topic"></canvas>
+        <div class="map-tip" id="mapTip" hidden></div>
+        <figcaption id="mapCap">
+          <b>fig. 1</b> Passages as points, grouped by topic. Positions are hand-placed for illustration. Switch on Semantic mode for a real embedding projection. Your query lands near its nearest neighbours.
+        </figcaption>
+        <ul class="legend" id="legend"></ul>
+      </figure>
+    </div>
+  </div>
+
+  <p class="honest">No LLM call is made here: answers are extractive and written by me, so nothing is invented. Under the hood: guardrail → intent router → skills database / BM25 with typo repair (optionally fused with real MiniLM embeddings) → grounding check → PII scan, with every answer cited. The full-size version, with Qdrant and a local LLM, is <a href="https://github.com/Rkaaayy/Laggy---Local-AI-Second-Brain-" target="_blank" rel="noopener">Laggy ↗</a>.</p>
+</section>
+
+<!-- ================= GIT LOG ================= -->
+<section id="log" class="wrap section">
+  <div class="sec-head">
+    <span class="sec-no">02</span>
+    <h2>Experience</h2>
+    <p>Work and study, as <code>git log --oneline</code>.</p>
+  </div>
+
+  <ol class="gitlog" id="gitlog">
+    <li data-reveal><span class="hash">a41f9c2</span><span class="refs"><b>HEAD → main</b></span>
+      <h3>feat(seg): AI &amp; MBSE automation</h3><time>Nov 2026 → now · <a href="https://www.seg-automotive.com/" target="_blank" rel="noopener">SEG Automotive ↗</a> · Stuttgart</time>
+      <p>AI traceability across MATLAB/Simulink, MCP integrations with LLMs, GitLab review agent.</p></li>
+    <li data-reveal><span class="hash">7be03d1</span><span class="refs">wip</span>
+      <h3>wip(thesis): LLMs vs random &amp; heuristic policies</h3><time>2026 (ongoing) · University of Stuttgart</time>
+      <p>How well do LLMs choose actions in planning? Controlled comparison.</p>
+      <button type="button" class="linkbtn" data-open="thesis">Read the thesis summary →</button></li>
+    <li data-reveal><span class="hash">c90d5a8</span>
+      <h3>feat(etas): AI-generated design diagrams, hardened CI</h3><time>Nov 2024 → Oct 2026 · <a href="https://www.etas.com/en/" target="_blank" rel="noopener">ETAS (Bosch) ↗</a></time>
+      <p>100% requirement-test linkage, Git hooks, fewer Jenkins pipeline failures.</p></li>
+    <li data-reveal><span class="hash">e12a7f4</span>
+      <h3>chore(study): MSc Information Technology</h3><time>Oct 2024 → now (graduating May 2027) · <a href="https://www.uni-stuttgart.de/en/" target="_blank" rel="noopener">University of Stuttgart ↗</a></time></li>
+    <li data-reveal><span class="hash">3d8b6e0</span>
+      <h3>feat(bosch): diagnostics basic software in C</h3><time>Jan 2023 → Aug 2024 · <a href="https://www.bosch-softwaretechnologies.com/en/" target="_blank" rel="noopener">Bosch Global Software ↗</a> · Bengaluru</time>
+      <p>Classic AUTOSAR, DCM for OBDonUDS, MISRA C, component &amp; unit testing.</p></li>
+    <li data-reveal><span class="hash">9a4c2b7</span>
+      <h3>feat(intern): Python backend, MongoDB</h3><time>Mar → Jun 2022 · Knowledge Lens</time></li>
+    <li data-reveal><span class="hash">0f6e1d3</span><span class="refs">init</span>
+      <h3>init: BE Electronics &amp; Communication</h3><time>2018 → 2022 · <a href="https://www.gat.ac.in/" target="_blank" rel="noopener">Global Academy of Technology ↗</a> · Bangalore</time></li>
+
+    <!-- side branch: eSports roles (sits to the right on desktop) -->
+    <li class="branch" data-reveal aria-label="Side branch: eSports roles">
+      <code class="bcmd">git checkout -b esports</code>
+      <div class="bentry">
+        <span class="hash">b7e21a4</span>
+        <h3>feat(firstsportz): Head of eSports</h3>
+        <time>May 2020 → Jul 2022 · <a href="https://firstsportz.com/" target="_blank" rel="noopener">FirstSportz ↗</a> · Bangalore, India</time>
+        <ul class="bl">
+          <li>Spearheaded content strategy and planning for FirstSportz’s website, ensuring engaging and relevant esports coverage and increasing web traffic.</li>
+          <li>Scouted and recruited top player talent across the country for competitive Valorant and PUBG teams.</li>
+        </ul>
+      </div>
+      <div class="bentry">
+        <span class="hash">5c0d9e8</span>
+        <h3>feat(team-fangs): Head of Partnerships &amp; Player Relations</h3>
+        <time>Aug 2020 → May 2021 · Team Fangs · Bangalore, India</time>
+        <ul class="bl">
+          <li>Leveraged strong relationships and networks to increase company presence and opportunities.</li>
+          <li>Operated with a strong work ethic, professionalism, and the ability to work under pressure.</li>
+        </ul>
+      </div>
+    </li>
+    <li class="fork-base" aria-hidden="true"></li>
+  </ol>
+</section>
+
+<!-- ================= WORK ================= -->
+<section id="work" class="wrap section">
+  <div class="sec-head">
+    <span class="sec-no">03</span>
+    <h2>Selected projects</h2>
+    <p>Each project, drawn as the pipeline it actually is.</p>
+  </div>
+
+  <div class="cards">
+
+    <article class="card feature clickable" data-reveal data-open="thesis">
+      <header><span class="tag live">master’s thesis · in progress</span><h3>How well do LLMs choose actions in planning?</h3></header>
+      <p>A controlled comparison of LLM action selection against random and heuristic policies, in one identical environment, on public, obfuscated and newly written domains.</p>
+      <div class="pipe" aria-label="Pipeline">
+        <span>PDDL task</span><i></i><span>same environment</span><i></i><span>random / hFF / hadd / LLM</span><i></i><span>VAL check</span><i></i><span>steps · backtracks · states</span>
+      </div>
+      <footer><button type="button" class="linkbtn light" data-open="thesis">Read the thesis summary →</button><span>PDDL · Fast Downward · VAL</span></footer>
+    </article>
+
+    <article class="card" data-reveal>
+      <header><span class="tag">rag · local</span><h3>Laggy: local RAG “second brain”</h3></header>
+      <p>Private assistant on an 8GB GPU: hybrid retrieval, a code-based router, web research that only answers from what it read, Llama Guard + Presidio, RBAC with 2FA, golden evals and tracing.</p>
+      <p class="why"><b>Why I built it</b> I wanted an AI assistant that could work with my personal files, but I wasn’t willing to upload private documents to commercial cloud LLMs. So I built Laggy to run entirely on my own machine, with access controls that keep unauthorised users out.</p>
+      <div class="pipe">
+        <span>upload</span><i></i><span>chunk</span><i></i><span>embed</span><i></i><span>Qdrant</span><i></i><span>router</span><i></i><span>guardrail</span><i></i><span>answer + sources</span>
+      </div>
+      <footer><a href="https://github.com/Rkaaayy/Laggy---Local-AI-Second-Brain-" target="_blank" rel="noopener">Source ↗</a><span>Python · FastAPI · Ollama · Qdrant · Redis</span></footer>
+    </article>
+
+    <article class="card" data-reveal>
+      <header><span class="tag">pddl · verifier</span><h3>LLM-driven PDDL repair, with non-regression guarantees</h3></header>
+      <p>A machine-checkable feedback loop that scores LLM domain repairs and stops “fake solvability”.</p>
+      <div class="pipe">
+        <span>broken domain</span><i></i><span>LLM repair</span><i></i><span>plan verifier</span><i></i><span>planner</span><i></i><span>accept / reject</span>
+      </div>
+      <footer><span>Python · PDDL · Fast Downward</span></footer>
+    </article>
+
+    <article class="card" data-reveal>
+      <header><span class="tag">ocr · nlp · gpu</span><h3>Local PDF Translator</h3></header>
+      <p>Translates contracts offline and keeps the layout. Unclear OCR stays untouched, and a report says why.</p>
+      <p class="why"><b>Why I built it</b> I needed to translate personal documents, such as contracts and bank paperwork in German and other languages, without handing them to a commercial cloud translator. So I built one that works entirely offline and keeps the original layout.</p>
+      <div class="pipe">
+        <span>PDF</span><i></i><span>OCR</span><i></i><span>translate</span><i></i><span>re-typeset in place</span><i></i><span>report</span>
+      </div>
+      <footer><a href="https://github.com/Rkaaayy/Local-PDF-Translator" target="_blank" rel="noopener">Source ↗</a><span>PyMuPDF · EasyOCR · Transformers</span></footer>
+    </article>
+
+    <article class="card" data-reveal>
+      <header><span class="tag">front-end · fun</span><h3>Liquid Glass for Spotify</h3></header>
+      <p>A Chrome extension that gives Spotify real refraction using SVG displacement filters.</p>
+      <p class="why"><b>Why I built it</b> I love Apple’s Liquid Glass design and wanted Spotify’s web player to feel the same. So I built a browser extension that restyles its interface with a Liquid Glass look.</p>
+      <div class="pipe">
+        <span>page</span><i></i><span>SVG filter ×3</span><i></i><span>screen blend</span><i></i><span>glass</span>
+      </div>
+      <footer><a href="https://github.com/Rkaaayy/Spotify-Liquid-Glass" target="_blank" rel="noopener">Source ↗</a><span>JS · CSS · Manifest V3</span></footer>
+    </article>
+
+  </div>
+</section>
+
+<!-- ================= BACHELOR PROJECTS ================= -->
+<section id="bachelor" class="wrap section">
+  <div class="sec-head">
+    <span class="sec-no">04</span>
+    <h2>Bachelor projects</h2>
+    <p>Hands-on work from my BE in Electronics &amp; Communication.</p>
+  </div>
+  <div class="mini-grid">
+    <article class="mini" data-reveal>
+      <span class="tag">computer vision · ml</span>
+      <h3>Helmet Detection &amp; Collision Monitoring</h3>
+      <p>Using the YOLO algorithm and machine learning, I created a detection and surveillance system that uses a car dashboard camera to identify the number plates of helmetless motorcycle riders and provides active collision monitoring for the car.</p>
+    </article>
+    <article class="mini" data-reveal>
+      <span class="tag">matlab · simulink</span>
+      <h3>Spring-Mass-Damper System</h3>
+      <ul>
+        <li>Designed and simulated a spring-mass damper system used in gas-turbine engines at the <a href="https://en.wikipedia.org/wiki/Gas_Turbine_Research_Establishment" target="_blank" rel="noopener">Defence Research and Development Organisation (DRDO) ↗</a>.</li>
+        <li>Introduction to PID systems.</li>
+      </ul>
+    </article>
+    <article class="mini" data-reveal>
+      <span class="tag">drone · embedded</span>
+      <h3>Disaster Surveillance Drone</h3>
+      <p>Built a quadcopter using the KK 2.1.5 board to actively survey a disaster-hit site.</p>
+    </article>
+    <article class="mini" data-reveal>
+      <span class="tag">iot · raspberry pi</span>
+      <h3>Gas Leakage Detector Smart System</h3>
+      <p>Developed a smart system, using an MQ-5 sensor and a Raspberry Pi, that alerts the owner and the nearest fire station in case of a gas leak.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= STACK ================= -->
+<section id="stack" class="wrap section">
+  <div class="sec-head">
+    <span class="sec-no">05</span>
+    <h2>Stack, with attention</h2>
+    <p>Hover a token to see which others it attends to.</p>
+  </div>
+  <div class="tokens" id="tokens" role="list"></div>
+  <p class="attn" id="attn">attention: —</p>
+</section>
+
+<!-- ================= BEYOND WORK ================= -->
+<section id="beyond" class="wrap section beyond">
+  <div class="sec-head">
+    <span class="sec-no">06</span>
+    <h2>Beyond work</h2>
+  </div>
+  <p>Away from the keyboard, I’m a tech geek at heart. I unwind with casual gaming and sim racing, study the craft of direction and cinematography in the movies I watch, and keep a steady rhythm at the gym.</p>
+  <div class="pills">
+    <span class="pill">🎮 Casual gaming</span>
+    <span class="pill">🏎️ Sim racing</span>
+    <div class="pill-col">
+      <span class="pill">🎬 Movies · direction &amp; cinematography</span>
+      <p class="pill-note">I’ve worked as an editor for major production houses and assisted on movie shoots.</p>
+    </div>
+    <span class="pill">🏋️ Powerlifting</span>
+    <span class="pill">💻 Tech and PC builds</span>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact" class="wrap section contact">
+  <div class="sec-head">
+    <span class="sec-no">07</span>
+    <h2>Let’s ship something</h2>
+  </div>
+  <p class="big">Hiring for a software engineering role? I’m available for full-time work after my thesis (May 2027).</p>
+  <div class="cta">
+    <button class="btn primary" id="copyMail" data-mail="rkhrishi007@gmail.com">Copy email</button>
+    <a class="btn" href="mailto:rkhrishi007@gmail.com">Write to me ↗</a>
+    <a class="btn" href="https://github.com/Rkaaayy" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn" href="https://www.linkedin.com/in/rkhrishi/" target="_blank" rel="noopener">LinkedIn ↗</a>
+  </div>
+  <p class="copied" id="copied" role="status"></p>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+  <span>© 2026 Hrishikesh Rama Krishna</span>
+  <span>Hand-written HTML, CSS and JS. No framework. View source ↗ to see the RAG.</span>
+</footer>
+
+<!-- ================= THESIS DIALOG ================= -->
+<dialog id="thesisDialog" class="sheet" aria-labelledby="thesisTitle">
+  <button type="button" class="sheet-close" data-close aria-label="Close">✕</button>
+  <p class="sheet-kicker"><span class="tag live">master’s thesis · in progress</span> University of Stuttgart · graduating May 2027</p>
+  <h2 id="thesisTitle">How well do large language models choose actions in planning?</h2>
+  <p class="sheet-sub">A controlled comparison with random and heuristic policies</p>
+
+  <h3>The question</h3>
+  <p>LLMs can propose plans for small PDDL planning problems, but most studies report a single success rate that mixes the LLM’s contribution with that of the machinery around it. A list of applicable actions, a memory of visited states and backtracking already help <em>any</em> chooser, so a plan can be found even if the choices are poor.
+  This thesis asks how well an LLM actually chooses actions, compared with random choice and with greedy choice by standard heuristics (h<sub>FF</sub>, h<sub>add</sub>), when the execution environment is identical.</p>
+  <p class="note">Classical planners solve these tasks in milliseconds, so no advantage over them is claimed. The value is a capability study: where does LLM planning ability end, and can an LLM complement a heuristic?</p>
+
+  <div class="pipe big" aria-label="Experiment pipeline">
+    <span>PDDL domain + task</span><i></i><span>environment: applicable actions, visited states, backtracking</span><i></i><span>policy picks an action</span><i></i><span>VAL verifies the plan</span><i></i><span>steps · backtracks · expanded states</span>
+  </div>
+
+  <h3>Six policies, one environment</h3>
+  <table class="sheet-table">
+    <tbody>
+      <tr><th>P1 Random</th><td>Uniform choice among applicable actions, many seeds</td></tr>
+      <tr><th>P2 Greedy h<sub>FF</sub></th><td>Successor with the lowest h<sub>FF</sub>, ties broken at random</td></tr>
+      <tr><th>P3 Greedy h<sub>add</sub></th><td>As P2, with h<sub>add</sub></td></tr>
+      <tr><th>P4 LLM, h hidden</th><td>The LLM sees the domain, state, goal and applicable actions, and picks one</td></tr>
+      <tr><th>P5 LLM, h shown</th><td>As P4, plus the h<sub>FF</sub> value of each successor</td></tr>
+      <tr><th>P6 LLM tie-break</th><td>Keep the lowest-h<sub>FF</sub> candidates; the LLM chooses among them</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Domains: separating recall from planning</h3>
+  <ul>
+    <li><b>Public</b> (Blocksworld, Logistics, Gripper): likely in the training data, used as a reference level.</li>
+    <li><b>Obfuscated</b>: the same domains with predicates and actions renamed to random tokens. Only names change, so the gap to the original measures recall and nothing else.</li>
+    <li><b>Newly written</b>: four to six hand-written, unpublished domains. This is the central part of the study, the best test of generalisation.</li>
+  </ul>
+
+  <h3>Research questions</h3>
+  <ol>
+    <li>How does the LLM compare with random choice and greedy h<sub>FF</sub> / h<sub>add</sub> in steps, backtracks and expanded states per solved task?</li>
+    <li>When h values are shown, how often does the LLM’s choice equal the h<sub>FF</sub> minimum?</li>
+    <li>Does using the LLM only to break h<sub>FF</sub> ties reduce the number of expanded states?</li>
+    <li>How do results change from public to obfuscated to new domains, and which domain properties explain it?</li>
+    <li>What does it cost, in calls, tokens, time and money, per solved task?</li>
+  </ol>
+
+  <h3>How it is measured</h3>
+  <p>Fraction of tasks solved within a step budget; steps, backtracks and expanded states per solved task; plan length against a Fast Downward reference (used offline only, never shown to the LLM); cost per solved task. Success rates use Wilson intervals and policies are compared on the same tasks with paired tests. Prompts, logs, seeds and model versions are stored so the study can be repeated.</p>
+
+  <h3>Why it’s worth doing</h3>
+  <p>Any outcome is informative. If the LLM ends up close to random, its apparent planning ability came from the environment (a negative result). If it beats random but trails h<sub>FF</sub>, it has some general guidance weaker than a cheap heuristic. If it wins on some domains, the domain properties behind that are analysed.
+  The planned contributions: a controlled comparison that isolates the LLM’s share, effort-based measures instead of a single success rate, a generalisation test on public, obfuscated and new domains, an evaluation of the LLM as an h<sub>FF</sub> tie-breaker, and a released set of new domains with an open harness.</p>
+
+  <p class="sheet-foot">Status: proposal stage; experiments are still to come, so results are not reported here.</p>
+</dialog>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
