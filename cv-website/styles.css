@@ -67,7 +67,19 @@ code{font-family:var(--mono);font-size:.9em;background:color-mix(in srgb,var(--i
 .icon-btn:hover{border-color:var(--accent)}
 
 /* ---------- hero ---------- */
-.hero{position:relative;padding:clamp(48px,9vw,110px) 0 clamp(40px,6vw,80px)}
+.hero{position:relative;padding:clamp(48px,9vw,110px) 0 clamp(40px,6vw,80px);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,180px);gap:clamp(24px,4vw,56px);align-items:center}
+.hero-main{min-width:0}
+.portrait{margin:0;justify-self:end;width:100%;max-width:180px;transform:rotate(1.5deg)}
+.portrait canvas{display:block;width:100%;border-radius:10px;border:1px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--accent);padding:4px;cursor:crosshair}
+.portrait figcaption{margin-top:12px;font:400 10.5px/1.45 var(--mono);color:var(--muted);transform:rotate(-1.5deg)}
+.portrait figcaption b{color:var(--accent)}
+@media (min-width:981px){.hero .display{font-size:clamp(44px,6.8vw,96px)}}
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .portrait{justify-self:start;max-width:170px;transform:none;margin-top:8px}
+  .portrait figcaption{transform:none}
+}
 .status{display:inline-flex;align-items:center;gap:10px;margin:0 0 28px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font:500 12px var(--mono)}
 .pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}

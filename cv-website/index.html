@@ -34,6 +34,7 @@
 
 <!-- ================= HERO ================= -->
 <section class="hero wrap">
+  <div class="hero-main">
   <p class="status"><span class="pulse"></span> Writing my Master’s thesis · open to full-time roles</p>
   <h1 class="display">
     I build software<br>
@@ -51,9 +52,12 @@
          Locally, run cv-latex/build-public-cv.ps1 to create it for previewing. -->
     <a class="btn ghost" href="assets/CV-Public.pdf" download="Hrishikesh-Rama-Krishna-CV.pdf">Download CV</a>
   </div>
-  <aside class="margin-note" aria-hidden="true">
-    <b>fig. 0</b> This page is a retrieval system.<br>Everything below the fold is searchable.
-  </aside>
+  </div>
+
+  <figure class="portrait">
+    <canvas id="portrait" role="img" aria-label="Portrait of Hrishikesh Rama Krishna, drawn entirely with code characters"></canvas>
+    <figcaption><b>fig. 0</b> Portrait rendered from ~4,400 code characters. Move your cursor over it.</figcaption>
+  </figure>
 </section>
 
 <!-- ================= ASK MY RESUME ================= -->
@@ -368,6 +372,8 @@
   <p class="sheet-foot">Status: proposal stage; experiments are still to come, so results are not reported here.</p>
 </dialog>
 
+<script src="portrait-data.js"></script>
+<script src="portrait.js"></script>
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
