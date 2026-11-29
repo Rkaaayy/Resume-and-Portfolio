@@ -37,8 +37,12 @@ jobs:
           mkdir -p _site/assets
           cp -r cv-website/. _site/
           cp cv-latex/cv.pdf _site/assets/CV-Public.pdf
-          # cache-bust so visitors always get the newest CV
-          sed -i "s#assets/CV-Public.pdf#assets/CV-Public.pdf?v=${GITHUB_SHA::7}#" _site/index.html
+          # cache-bust so visitors always get the newest CV, stylesheet and scripts
+          # (without this, browsers and GitHub Pages can serve an old styles.css next to new HTML)
+          V=${GITHUB_SHA::7}
+          sed -i "s#assets/CV-Public.pdf#assets/CV-Public.pdf?v=$V#" _site/index.html
+          sed -i -E "s#(href|src)=\"(styles\.css|app\.js|data\.js|engine\.js|portrait\.js|portrait-data\.js)\"#\1=\"\2?v=$V\"#g" _site/index.html
+          grep -n "?v=$V" _site/index.html
 
       - name: Safety check (fail the deploy if private details leak)
         run: |
