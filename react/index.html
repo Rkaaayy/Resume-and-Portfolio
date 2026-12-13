@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- fix the cascade order before any injected component styles can declare it -->
+    <style>@layer theme, base, components, site, utilities;</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hrishikesh Rama Krishna — Software Engineer</title>
+    <meta name="description" content="Software engineer with embedded C, CI/CD and test automation experience, plus hands-on LLM work." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- content and the question engine, shared with the plain site (copied by scripts/sync-content.mjs) -->
+    <script src="./legacy/data.js"></script>
+    <script src="./legacy/engine.js"></script>
+    <script src="./legacy/portrait-data.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

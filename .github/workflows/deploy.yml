@@ -32,21 +32,33 @@ jobs:
           root_file: cv.tex
           working_directory: cv-latex
 
-      - name: Assemble the site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: react/package-lock.json
+
+      # The site is the React app in react/. Its content (answers, skills, portrait, CV) comes from cv-website/.
+      - name: Build the site
         run: |
+          mkdir -p cv-website/assets
+          cp cv-latex/cv.pdf cv-website/assets/CV-Public.pdf
+          cd react
+          npm ci
+          npm run build
+          cd ..
+          cp -r react/dist _site
+          # the CV also stays at its earlier address, so links already shared keep working
           mkdir -p _site/assets
-          cp -r cv-website/. _site/
           cp cv-latex/cv.pdf _site/assets/CV-Public.pdf
-          # cache-bust so visitors always get the newest CV, stylesheet and scripts
-          # (without this, browsers and GitHub Pages can serve an old styles.css next to new HTML)
+          # cache-bust the unhashed scripts (and, through them, the CV link) so visitors get the newest version
           V=${GITHUB_SHA::7}
-          sed -i "s#assets/CV-Public.pdf#assets/CV-Public.pdf?v=$V#" _site/index.html
-          sed -i -E "s#(href|src)=\"(styles\.css|app\.js|data\.js|engine\.js|portrait\.js|portrait-data\.js)\"#\1=\"\2?v=$V\"#g" _site/index.html
+          sed -i -E "s#(src=\"\./legacy/[a-z-]+\.js)\"#\1?v=$V\"#g" _site/index.html
           grep -n "?v=$V" _site/index.html
 
       - name: Safety check (fail the deploy if private details leak)
         run: |
-          pdftotext _site/assets/CV-Public.pdf - | grep -n -i -E "date of birth|phone|address|\+49" &&{ echo "Private details found in the public CV"; exit 1; } || echo "Public CV is clean"
+          pdftotext _site/CV-Public.pdf - | grep -n -i -E "date of birth|phone|address|\+49" &&{ echo "Private details found in the public CV"; exit 1; } || echo "Public CV is clean"
 
       - uses: actions/upload-pages-artifact@v3
         with:

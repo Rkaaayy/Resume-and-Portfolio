@@ -15,3 +15,9 @@ cv-latex/*.fls
 cv-latex/*.fdb_latexmk
 cv-latex/*.synctex.gz
 cv-latex/*.toc
+
+# ---- local AI tooling (not part of the website) ----
+.claude/
+.agents/
+.taste-skill/
+skills-lock.json

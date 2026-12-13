@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+/* the live page's stylesheet, above Tailwind's reset and below the glass kit's utility classes */
+@import './site/site.css' layer(site);
+
+/* glass `dark:` classes follow the page's theme button, not only the system setting */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+/* Tailwind's reset removes spacing and bullets the live page relies on: put them back for its content. */
+@layer base {
+  #site p { margin: 1em 0; }
+  #site ul { list-style: disc; padding-left: 40px; margin: 1em 0; }
+  #site ol { list-style: decimal; padding-left: 40px; margin: 1em 0; }
+  #site p a, #site li a, #site time a { text-decoration: underline; }
+  .thesis-body p { margin: 0 0 12px; }
+}
+
+html { overflow-x: clip; }
+#site .bridge { display: none !important; }
+
+/* ---------- where the glass sits ---------- */
+#site .top nav > [data-slot] { display: flex; }
+#site .top-right > [data-slot] { display: flex; }
+#site .detail { margin-top: 10px; font: 400 14px/1.35 var(--sans); color: var(--muted); }
+#site .detail p { margin: 0 0 10px; }
+#site .detail b { color: var(--accent); }
+#site .prompts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 16px; }
+#site .prompt-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#site .askbox { display: flex; gap: 10px; margin-top: 12px; }
+#site .askbox-field { flex: 1; min-width: 0; }
+#site [data-slot='skills'] .skills { display: flex; flex-wrap: wrap; gap: 10px; }
+#site .filter { display: flex; margin: 0 0 26px; max-width: 100%; overflow-x: auto; }
+#site .contact-actions .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+#site .contact-actions .slide { margin-top: 20px; max-width: 360px; }
+#site .contact .cta { display: block; }
+
+/* filtered timeline: a plain list */
+#site .gitlog[data-filter]:not([data-filter='all']) { display: block; }
+#site .gitlog[data-filter]:not([data-filter='all']) > li.fork-base,
+#site .gitlog[data-filter='work'] > li:not([data-kind='work']),
+#site .gitlog[data-filter='study'] > li:not([data-kind='study']),
+#site .gitlog[data-filter='esports'] > li:not([data-kind='esports']) { display: none; }
+
+/* ---------- thesis dialog: the pane never scrolls, its body does ---------- */
+.thesis-pane { width: min(760px, calc(100vw - 24px)) !important; max-width: none !important; }
+.thesis-body { min-height: 0; max-height: 58vh; overflow-y: auto; text-align: left; padding: 0 6px; font-size: 15.5px; }
+.thesis-body h3 { font-size: 17px; font-weight: 600; margin: 20px 0 6px; }
+.thesis-body ul { list-style: disc; padding-left: 1.3em; }
+.thesis-body ol { list-style: decimal; padding-left: 1.3em; }
+.thesis-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.thesis-body th, .thesis-body td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid currentColor; }
+.thesis-body .pipe span:not(:last-of-type)::after { content: ', then '; }
+
+/* phones: the section tabs become a bottom bar */
+@media (max-width: 720px) {
+  #site .top { backdrop-filter: none; }
+  #site .top nav { display: block; position: fixed; z-index: 60; left: 50%; bottom: 10px; translate: -50% 0; max-width: calc(100% - 12px); padding: 4px;
+    border-radius: 999px; background: var(--paper); box-shadow: 0 2px 16px rgb(0 0 0 / 0.35); margin: 0; }
+  #site .foot { padding-bottom: 90px; }
+}
+
+/* nothing may stretch the page: a wider page on a phone pushes fixed things off screen */
+#site .lab > * { min-width: 0; }
+#site .prompt-row > * { max-width: 100%; }
+@media (max-width: 720px) {
+  #site .prompt-row > * { height: auto; min-height: 32px; padding-block: 8px; white-space: normal; text-align: left; }
+  #site .askbox { flex-wrap: wrap; }
+  #site .askbox-field { flex-basis: 100%; }
+}
+
+/* glass canvases reach past their control (the bend needs room): clip them at the page edge */
+#site { overflow-x: clip; }
+@media (max-width: 720px) {
+  #site .top nav button { padding-inline: 8px; font-size: 12px; }
+  #site .top nav [role='radiogroup'] { gap: 0; }
+}
+
+/* the site's nowrap pipeline labels would scroll the dialog sideways on a phone */
+.thesis-body span { white-space: normal; }
+.mini-body ul { list-style: disc; padding-left: 1.3em; }
+.mini-body a { text-decoration: underline; }
+
+/* ---------- type: IBM Plex Sans throughout; no serif, italic or monospace in the text ---------- */
+:root { --serif: 'IBM Plex Sans', system-ui, sans-serif; --sans: 'IBM Plex Sans', system-ui, sans-serif; --mono: 'IBM Plex Sans', system-ui, sans-serif; }
+body { font-size: 17px; }
+#site .mark { font: 600 20px/1 var(--sans); }
+#site .display { font-weight: 600; letter-spacing: -0.025em; line-height: 1.08; text-shadow: none; }
+#site .sec-head h2, #site .card h3, #site .gitlog h3 { font-weight: 600; letter-spacing: -0.015em; }
+#site .status-pill { margin-bottom: 24px; }
+#site .status-pill p { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 18px; font-size: 14px; font-weight: 600; }
+#site .status-pill .pulse { flex: none; }
+/* app.js appends alpha to this, so it must stay six digits: #111111 is minified to #111 and breaks the map */
+:root:not([data-theme='dark']) { --c-res: #141414; }
+
+#site [data-reveal] { opacity: 1; transform: none; }
+#site .intro { font-size: 18px; line-height: 1.55; max-width: 40em; margin: 0 0 24px; }
+#site .branch-name { margin: 0 0 12px; color: var(--accent); font: 600 14px var(--sans); }
+#site .how { margin-top: 20px; }
+#site .how summary { cursor: pointer; font-weight: 600; }
+
+/* ---------- project cards: glass, over the grid paper ---------- */
+#site .gcard { display: flex; }
+#site .gcard.feature { grid-column: 1 / -1; background: var(--ink); color: var(--bg); cursor: pointer; }
+#site .gcard > .card { flex: 1; min-width: 0; background: none; border: 0; border-radius: inherit; box-shadow: none; transform: none; }
+#site .gcard > .card.feature { color: inherit; }
+#site .gcard .card-body { display: flex; flex: 1; flex-direction: column; gap: 14px; }
+#site .gcard footer { justify-content: flex-start; align-items: center; gap: 14px; }
+#site .gcard footer span { margin-left: auto; }
+
+/* ---------- git, LLM and RAG details: monospace only where it is code ---------- */
+#site code, #site .hash, #site .refs, #site .ct, #site .ctx, #site .lede .tok::after, #site .trace em { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+#site .hash { margin-right: 6px; font-size: 12px; color: var(--accent); }
+#site .refs { margin-right: 6px; padding: 1px 7px; border: 1px solid var(--accent); border-radius: 5px; font-size: 11px; color: var(--accent); }
+#site .ct { margin-right: 4px; font-size: 13px; color: var(--muted); }
+#site .branch-name code { font-size: 12.5px; font-weight: 500; }
+@media (max-width: 720px) { #site .ctx { display: none; } }
