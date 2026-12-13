@@ -1,7 +1,7 @@
 /* ==================================================================
    app.js: UI for the portfolio. Vanilla JS, no dependencies
    (the optional semantic mode lazy-loads transformers.js on request).
-   1. Theme + context-window scroll meter + hero tokenizer
+   1. Theme toggle
    2. Ask-my-résumé UI (chat, trace, bullets, actions, follow-ups)
    3. Embedding map (hand-placed layout, or real PCA in semantic mode)
    4. Semantic mode (MiniLM in the browser) + eval runner
@@ -14,7 +14,7 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------------- 1. theme + ctx meter ---------------- */
+  /* ---------------- 1. theme ---------------- */
   const root = document.documentElement;
   try { const t = localStorage.getItem('theme'); if (t) root.dataset.theme = t; } catch (e) {}
   $('#themeBtn').addEventListener('click', () => {
@@ -25,31 +25,6 @@
     try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
     readColors();
   });
-
-  const fill = $('#ctxFill'), label = $('#ctxLabel');
-  function onScroll() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    fill.style.width = (p * 100).toFixed(1) + '%';
-    label.textContent = 'ctx ' + Math.round(p * 100) + '% · ' + Math.round(p * 8192).toLocaleString('en') + '/8,192 tok';
-  }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  onScroll();
-
-  (function tokenizeLede() {
-    const el = $('#lede');
-    const words = el.textContent.trim().split(/\s+/);
-    el.textContent = '';
-    words.forEach((w, i) => {
-      let h = 7;
-      for (const c of w.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) % 50257;
-      const s = document.createElement('span');
-      s.className = 'tok'; s.dataset.id = 'tok ' + (h + 100); s.textContent = w;
-      el.appendChild(s);
-      if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
-    });
-  })();
 
   /* ---------------- 2. Ask-my-résumé UI ---------------- */
   const convo = $('#convo'), input = $('#askInput'), form = $('#askForm');
@@ -103,10 +78,10 @@
       const row = document.createElement('div'); row.className = 'acts';
       res.actions.forEach(a => {
         if (a.href) {
-          const el = document.createElement('a'); el.className = 'act'; el.textContent = a.label + ' ↗'; el.href = a.href;
+          const el = document.createElement('a'); el.className = 'act'; el.textContent = a.label; el.href = a.href;
           if (!a.href.startsWith('mailto:')) { el.target = '_blank'; el.rel = 'noopener'; }
           row.appendChild(el);
-        } else if (a.open === 'thesis') row.appendChild(mkBtn(a.label + ' →', 'act', () => window.openThesis && window.openThesis()));
+        } else if (a.open === 'thesis') row.appendChild(mkBtn(a.label, 'act', () => window.openThesis && window.openThesis()));
       });
       m.appendChild(row);
     }
@@ -124,7 +99,7 @@
     }
     if (res.follow && res.follow.length) {
       const row = document.createElement('div'); row.className = 'follow';
-      const l = document.createElement('span'); l.textContent = 'Ask next:'; row.appendChild(l);
+      const l = document.createElement('span'); l.textContent = 'Ask next'; row.appendChild(l);
       res.follow.forEach(f => row.appendChild(mkBtn(f, 'chip', () => ask(f))));
       m.appendChild(row);
     }
@@ -205,13 +180,12 @@
   form.addEventListener('submit', e => { e.preventDefault(); const v = input.value; input.value = ''; ask(v); });
 
   const chips = $('#chips');
-  const tryLabel = document.createElement('span'); tryLabel.className = 'try-label'; tryLabel.textContent = 'Try it out'; chips.appendChild(tryLabel);
+  const tryLabel = document.createElement('span'); tryLabel.className = 'try-label'; tryLabel.textContent = 'Try one of these'; chips.appendChild(tryLabel);
   const tryGrid = document.createElement('div'); tryGrid.className = 'try-grid';
   TRY_PROMPTS.forEach((s, i) => {
     const b = mkBtn('', 'try-box', () => ask(s));
-    const n = document.createElement('i'); n.textContent = String(i + 1).padStart(2, '0');
     const t = document.createElement('span'); t.textContent = s;
-    b.append(n, t); tryGrid.appendChild(b);
+    b.append(t); tryGrid.appendChild(b);
   });
   chips.appendChild(tryGrid);
 
@@ -242,8 +216,8 @@
   const py = y => PAD * H + y * (H * (1 - 2 * PAD));
   const pts = CHUNKS.map((c, i) => ({ c, i, ph: i * 1.7, r: 6, nx: c.x, ny: c.y, tx: c.x, ty: c.y, sx: 0, sy: 0 }));
   const ptById = Object.fromEntries(pts.map(p => [p.c.id, p]));
-  const CAP_HAND = '<b>fig. 1</b> Passages as points, grouped by topic. Positions are hand-placed for illustration. Switch on Semantic mode for a real embedding projection. Your query lands near its nearest neighbours.';
-  const CAP_PCA = '<b>fig. 1</b> Real 2-D PCA of MiniLM sentence embeddings, computed in your browser. Your query is embedded and projected into the same space.';
+  const CAP_HAND = 'Passages as points, grouped by topic. Positions are hand-placed for illustration. Switch on Semantic mode for a real embedding projection. Your query lands near its nearest neighbours.';
+  const CAP_PCA = 'Real 2-D PCA of MiniLM sentence embeddings, computed in your browser. Your query is embedded and projected into the same space.';
 
   let pca = null;   // {project(vec)->[nx,ny]}
   const mapState = {
@@ -288,8 +262,8 @@
       const g = c2.createRadialGradient(cx, cy, 0, cx, cy, r);
       g.addColorStop(0, col(k) + '33'); g.addColorStop(1, col(k) + '00');
       c2.fillStyle = g; c2.beginPath(); c2.arc(cx, cy, r, 0, 7); c2.fill();
-      c2.fillStyle = colors.muted; c2.font = '500 10px JetBrains Mono, monospace';
-      c2.textAlign = 'center'; c2.fillText(CLUSTERS[k].label.toUpperCase(), cx, cy - r * .62);
+      c2.fillStyle = colors.muted; c2.font = '500 11px IBM Plex Sans, sans-serif';
+      c2.textAlign = 'center'; c2.fillText(CLUSTERS[k].label, cx, cy - r * .62);
     });
 
     const q = mapState.q;
@@ -324,7 +298,7 @@
       c2.strokeStyle = colors.paper; c2.lineWidth = 2; c2.stroke();
       if (rk) {
         c2.strokeStyle = colors.ink; c2.lineWidth = 1.5; c2.beginPath(); c2.arc(x, y, r + 5, 0, 7); c2.stroke();
-        c2.fillStyle = colors.ink; c2.font = '500 11px JetBrains Mono, monospace'; c2.textAlign = 'left';
+        c2.fillStyle = colors.ink; c2.font = '500 12px IBM Plex Mono, monospace'; c2.textAlign = 'left';
         c2.fillText('[' + rk + ']', x + r + 8, y + 4);
       }
     });
@@ -335,13 +309,13 @@
         c2.fillStyle = colors.ink; c2.beginPath(); c2.arc(qx, qy, 6, 0, 7); c2.fill();
         c2.strokeStyle = colors.accent; c2.lineWidth = 2;
         c2.beginPath(); c2.arc(qx, qy, 11 + Math.sin(t * .006) * 2, 0, 7); c2.stroke();
-        c2.fillStyle = colors.ink; c2.font = '500 10px JetBrains Mono, monospace'; c2.textAlign = 'center';
+        c2.fillStyle = colors.ink; c2.font = '500 11px IBM Plex Sans, sans-serif'; c2.textAlign = 'center';
         c2.fillText('query', qx, qy - 18);
       } else {
         const cx = Math.min(W - 40, qx), cy = Math.min(H - 26, qy);
         c2.strokeStyle = colors.bad; c2.lineWidth = 3;
         c2.beginPath(); c2.moveTo(cx - 8, cy - 8); c2.lineTo(cx + 8, cy + 8); c2.moveTo(cx + 8, cy - 8); c2.lineTo(cx - 8, cy + 8); c2.stroke();
-        c2.fillStyle = colors.bad; c2.font = '500 10px JetBrains Mono, monospace'; c2.textAlign = 'right';
+        c2.fillStyle = colors.bad; c2.font = '500 11px IBM Plex Sans, sans-serif'; c2.textAlign = 'right';
         c2.fillText(mapState.mode === 'blocked' ? 'blocked' : mapState.mode === 'defer' ? 'ask in person' : 'out of distribution', cx + 12, cy - 14);
       }
     }
@@ -404,7 +378,7 @@
   function semOn(on) {
     semBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     semBtn.classList.toggle('on', on);
-    semBtn.textContent = on ? '⚡ Semantic mode: on' : '⚡ Semantic mode';
+    semBtn.textContent = on ? 'Semantic mode: on' : 'Semantic mode';
   }
   async function enableSemantic() {
     if (semLoading) return;
@@ -441,11 +415,11 @@
     pca = s.pca;
     mapState.setLayout(s.pca.coords);
     semOn(true);
-    semStatus.textContent = 'on · all-MiniLM-L6-v2 (384-d) + BM25, fused · runs locally';
+    semStatus.textContent = 'on. all-MiniLM-L6-v2 (384-d) fused with BM25, runs locally.';
   }
   function disableSemantic() {
     Engine.dense = null; pca = null; mapState.setLayout(null);
-    semOn(false); semStatus.textContent = 'off · keyword search (BM25)';
+    semOn(false); semStatus.textContent = 'off. Keyword search (BM25).';
   }
   semBtn.addEventListener('click', () => { if (Engine.dense) disableSemantic(); else enableSemantic(); });
 
@@ -479,7 +453,7 @@
       list.scrollTop = list.scrollHeight;
     }
     sum.textContent = pass + '/' + GOLDEN.length + ' passing' + (Engine.dense ? ' (semantic mode)' : '');
-    btn.disabled = false; btn.textContent = '↻ Re-run evals';
+    btn.disabled = false; btn.textContent = 'Re-run evals';
   });
 
   /* ---------------- 5. stack attention, dialog, misc ---------------- */
@@ -496,7 +470,7 @@
         const shared = o !== me && o.tags.some(t => me.tags.includes(t));
         o.s.classList.toggle('self', o === me); o.s.classList.toggle('hit', shared); if (shared) n++;
       });
-      attn.textContent = 'attention(' + me.name + ') → ' + n + ' tokens via [' + me.tags.join(', ') + ']';
+      attn.textContent = me.name + ': related to ' + n + ' other skill' + (n === 1 ? '' : 's') + ' via ' + me.tags.join(', ');
     }
     function clear() { wrap.classList.remove('focus'); els.forEach(o => o.s.classList.remove('self', 'hit')); attn.textContent = 'attention: —'; }
     els.forEach(o => {
@@ -532,9 +506,20 @@
     if (location.hash === '#thesis') open();
   })();
 
+  /* mark the section you are in, in the nav */
+  if ('IntersectionObserver' in window) {
+    const links = new Map($$('.top nav a').map(l => [l.getAttribute('href').slice(1), l]));
+    const spy = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.removeAttribute('aria-current'));
+      const l = links.get(e.target.id); if (l) l.setAttribute('aria-current', 'true');
+    }), { rootMargin: '-25% 0px -70% 0px' });
+    $$('main > section[id]').forEach(s => spy.observe(s));
+  }
+
   $('#copyMail').addEventListener('click', async e => {
     const mail = e.currentTarget.dataset.mail, out = $('#copied');
-    try { await navigator.clipboard.writeText(mail); out.textContent = '✓ Copied ' + mail; } catch (err) { out.textContent = mail; }
+    try { await navigator.clipboard.writeText(mail); out.textContent = 'Copied ' + mail; } catch (err) { out.textContent = mail; }
   });
 
   const rv = $$('[data-reveal]');
@@ -543,5 +528,4 @@
     rv.forEach(el => io.observe(el));
   } else rv.forEach(el => el.classList.add('in'));
 
-  console.log('%cHi 👋 You found the console. The RAG is in engine.js + data.js. Say hello: rkhrishi007@gmail.com', 'font:14px monospace;color:#c8102e');
 })();

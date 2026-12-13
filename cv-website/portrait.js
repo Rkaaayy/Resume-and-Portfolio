@@ -73,7 +73,7 @@
     const t = now - t0;
     ctx.clearRect(0, 0, W, H);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '600 ' + (cs * 1.5).toFixed(1) + 'px "JetBrains Mono", ui-monospace, Consolas, monospace';
+    ctx.font = '600 ' + (cs * 1.5).toFixed(1) + 'px "IBM Plex Mono", ui-monospace, Consolas, monospace';
     let busy = false;
     const pr = 6;                                                   // cursor radius in cells
     for (let i = 0; i < N; i++) {
